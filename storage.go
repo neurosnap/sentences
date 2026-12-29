@@ -45,9 +45,8 @@ type Storage struct {
 	OrthoContext SetString `json:"OrthoContext"`
 }
 
-// LoadTraining is the primary function to load JSON training data.  By default, the sentence tokenizer
-// loads in english automatically, but other languages could be loaded into a
-// binary file using the `make <lang>` command.
+// LoadTraining decodes a language model from one of the JSON files in data.
+// Applications can load several models by calling LoadTraining once per file.
 func LoadTraining(data []byte) (*Storage, error) {
 	var storage Storage
 	err := json.Unmarshal(data, &storage)

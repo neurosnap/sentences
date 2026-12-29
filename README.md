@@ -85,6 +85,52 @@ func main() {
 }
 ```
 
+## Choosing a language at runtime
+
+Copy the language files you need from [data](data) into a `models` directory
+beside your application's Go source. You can include all the JSON files or
+just a subset. Go 1.16 and later can embed them in your binary without
+generating Go files or changing anything in the module cache.
+
+```go
+package main
+
+import (
+    "embed"
+    "fmt"
+
+    "github.com/neurosnap/sentences"
+)
+
+//go:embed models/*.json
+var models embed.FS
+
+func tokenize(language, text string) ([]*sentences.Sentence, error) {
+    data, err := models.ReadFile("models/" + language + ".json")
+    if err != nil {
+        return nil, err
+    }
+    training, err := sentences.LoadTraining(data)
+    if err != nil {
+        return nil, err
+    }
+    return sentences.NewSentenceTokenizer(training).Tokenize(text), nil
+}
+
+func main() {
+    for _, language := range []string{"english", "spanish"} {
+        parts, err := tokenize(language, "Hola. Adiós.")
+        if err != nil {
+            panic(err)
+        }
+        fmt.Println(language, len(parts))
+    }
+}
+```
+
+Use the filename without `.json` as the language name. If you tokenize many
+texts in the same language, load that model once and reuse the tokenizer.
+
 ## English
 
 This package attempts to fix some problems I noticed for english.
