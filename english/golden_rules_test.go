@@ -32,6 +32,13 @@ func TestGoldenRules(t *testing.T) {
 	var expected []string
 	var test string
 
+	test = "12. Possessive two letter abbreviations"
+	actualText = "That is JFK Jr.'s book."
+	expected = []string{
+		"That is JFK Jr.'s book.",
+	}
+	compareSentences(t, actualText, expected, test)
+
 	test = "21. Parenthetical inside sentence"
 	actualText = "He teaches science (He previously worked for 5 years as an engineer.) at the local University."
 	expected = []string{

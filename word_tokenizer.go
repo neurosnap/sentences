@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"strings"
 	"unicode"
+
+	"github.com/neurosnap/sentences/internal/quotes"
 )
 
 // WordTokenizer is the primary interface for tokenizing words
@@ -265,7 +267,7 @@ func (p *DefaultWordTokenizer) HasSentEndChars(t *Token) bool {
 	}
 
 	parens := []string{
-		`.[`, `.(`, `."`, `.'`,
+		`.[`, `.(`, `."`,
 		`?[`, `?(`,
 		`![`, `!(`,
 		`。【`, `。（`, `。”`, `。’`,
@@ -279,7 +281,7 @@ func (p *DefaultWordTokenizer) HasSentEndChars(t *Token) bool {
 		}
 	}
 
-	return false
+	return quotes.HasClosingSingleQuote(t.Tok)
 }
 
 // Find any punctuation that might mean the end of a sentence but doesn't have to
