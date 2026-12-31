@@ -91,6 +91,37 @@ func TestEnglishSupervisedAbbrev(t *testing.T) {
 	}
 }
 
+func TestEnglishPossessiveAbbrev(t *testing.T) {
+	for _, text := range []string{
+		"THAT IS JFK JR.'S BOOK.",
+		"The U.S.'s Inspection team arrived.",
+		"The F.B.I.’s Inspection Division investigated.",
+		"The F.B.I.ʼs Inspection Division investigated.",
+		"'Is that the F.B.I.'s?', she asked.",
+		"The U.S.(U.K.'s ally) agreed.",
+		"'That is JFK Jr.'s.' he muttered.",
+		"I read the F.B.I.’s—i.e. the bureau’s—report.",
+	} {
+		compareSentences(t, text, []string{text}, text)
+	}
+
+	text := "That policy is the U.S.’s. Bob agreed."
+	compareSentences(t, text, []string{"That policy is the U.S.’s.", " Bob agreed."}, text)
+}
+
+func TestEnglishAbbrevAndQuotes(t *testing.T) {
+	for _, text := range []string{
+		"The U.S.[1] economy grew.",
+		"The Ph.D.(Harvard) student graduated.",
+		`He said, "I visited the F.B.I."[1] and left.`,
+	} {
+		compareSentences(t, text, []string{text}, text)
+	}
+
+	text := `(He said, "Hello.") 2020 was different.`
+	compareSentences(t, text, []string{`(He said, "Hello.")`, " 2020 was different."}, text)
+}
+
 func TestEnglishSemicolon(t *testing.T) {
 	t.Log("Tokenizer should parse sentences with semicolons")
 

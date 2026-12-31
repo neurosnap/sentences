@@ -6,6 +6,7 @@ import (
 
 	"github.com/neurosnap/sentences"
 	"github.com/neurosnap/sentences/data"
+	"github.com/neurosnap/sentences/internal/quotes"
 )
 
 type WordTokenizer struct {
@@ -103,7 +104,7 @@ func (e *WordTokenizer) HasSentEndChars(t *sentences.Token) bool {
 	}
 
 	parens := []string{
-		`.[`, `.(`, `."`, `.'`,
+		`.[`, `.(`, `."`,
 		`?[`, `?(`,
 		`![`, `!(`,
 	}
@@ -114,6 +115,21 @@ func (e *WordTokenizer) HasSentEndChars(t *sentences.Token) bool {
 		}
 	}
 
+	return quotes.HasClosingSingleQuote(t.Tok)
+}
+
+// In "U.S.(U.K.'s", only the second abbreviation has a suffix.
+func hasAbbreviation(word string) bool {
+	for strings.Contains(word, ".") {
+		match := reAbbr.FindStringIndex(word)
+		if match == nil {
+			return false
+		}
+		word = word[match[1]:]
+		if !quotes.StartsSuffix(word) {
+			return true
+		}
+	}
 	return false
 }
 
@@ -148,7 +164,7 @@ func (a *MultiPunctWordAnnotation) tokenAnnotation(tokOne, tokTwo *sentences.Tok
 		return
 	}
 
-	if len(reAbbr.FindAllString(tokOne.Tok, 1)) == 0 && tokOne.Tok != "." && !(a.HasUnreliableEndChars(tokOne)) && !(a.IsCoordinatePartTwo(tokOne)) {
+	if !hasAbbreviation(tokOne.Tok) && tokOne.Tok != "." && !a.HasUnreliableEndChars(tokOne) && !a.IsCoordinatePartTwo(tokOne) {
 		return
 	}
 

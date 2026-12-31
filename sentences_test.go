@@ -174,6 +174,32 @@ func TestSpacedPeriod(t *testing.T) {
 	compareSentence(t, actualText, expected)
 }
 
+func TestPossessiveAbbreviation(t *testing.T) {
+	tokenizer := loadTokenizer("data/english.json")
+	first := "René read JFK Jr.'s book."
+	text := first + " It was mine"
+	got := tokenizer.Tokenize(text)
+	if len(got) != 2 || got[0].Start != 0 || got[0].End != len(first) ||
+		got[1].Start != len(first) || got[1].End != len(text) {
+		t.Fatalf("unexpected sentence offsets: %v", got)
+	}
+	if pos := tokenizer.SentencePositions(text); len(pos) != 2 || pos[0] != len(first) || pos[1] != len(text) {
+		t.Fatalf("unexpected sentence positions: %v", pos)
+	}
+}
+
+func TestQuotedSentenceBoundaries(t *testing.T) {
+	for _, expected := range [][]string{
+		{`He wrote, 'That is JFK Jr.'s.'[[1]]`, " Next sentence."},
+		{`He said, "Hello."—`, " Next sentence."},
+		{`He said, "She asked, 'Why?'" he muttered.`},
+		{`He said, "She asked, 'Is that JFK Jr.'s?'" he muttered.`},
+	} {
+		text := strings.Join(expected, "")
+		t.Run(text, func(t *testing.T) { compareSentence(t, text, expected) })
+	}
+}
+
 func compareSentence(t *testing.T, actualText string, expected []string) {
 	tokenizer := loadTokenizer("data/english.json")
 	actual := tokenizer.Tokenize(actualText)
